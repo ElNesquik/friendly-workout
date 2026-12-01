@@ -38,7 +38,10 @@ export const DAYS: Record<DayId, DayInfo> = {
   push:   { name: 'Push',   icon: '🫸', sub: 'Chest · Shoulders · Triceps', focus: 'Pushing power and shoulder stability.' },
   pull:   { name: 'Pull',   icon: '🪝', sub: 'Back · Biceps · Rear delts',  focus: 'Posture and patient-pulling strength.' },
   legs:   { name: 'Legs',   icon: '🦵', sub: 'Quads · Hamstrings · Glutes', focus: 'Foundation and lower-back protection.' },
-  kb:     { name: 'Kettlebell', icon: '🔔', sub: 'Full body · One bell', focus: 'Time-efficient full-body strength and conditioning.' },
+  // Three kettlebell days to rotate: strong and lean, not bulky (moderate volume, heavy compound grinds + ballistic conditioning).
+  kb:     { name: 'KB Push', icon: '🔔', sub: 'Press · Swing · Squat', focus: 'Pressing strength and athletic shoulders, plus swings for conditioning.' },
+  kb2:    { name: 'KB Pull', icon: '🔔', sub: 'Row · Deadlift · Get-up', focus: 'A strong back and posture: the V-shape that makes clothes fit well.' },
+  kb3:    { name: 'KB Legs', icon: '🔔', sub: 'Clean · Lunge · Carry', focus: 'Lean, strong legs and a braced core, finished with full-body conditioning.' },
   cardio: { name: 'Cardio', icon: '❤️', sub: 'Kettlebells · Stairs · Bike · Run', focus: 'Heart, lungs and shift stamina.' },
 };
 
@@ -500,6 +503,232 @@ export const EXERCISES: Exercise[] = [
       machine: { name: 'Goblet Squat', tip: 'Grab a kettlebell or dumbbell. It beats any machine for this.' },
     },
   },
+  {
+    id: 'kbFloorPress', day: 'kb', name: 'Kettlebell Floor Press', kind: 'compound', stat: 'push', perSide: true,
+    muscles: { primary: ['chest', 'triceps'], secondary: ['frontDelts', 'abs'] },
+    nurse: 'Chest and triceps for pushing beds and doing CPR. The floor protects your shoulders at the bottom.',
+    steps: [
+      'Lie on your back, knees bent. Hold one bell by the handle, upper arm on the floor at about 45° from your body.',
+      'The bell rests on the back of your forearm, wrist straight.',
+      'Press straight up until your arm is locked out over your shoulder.',
+      'Lower slowly until your upper arm touches the floor, pause, press again. Finish one side, then switch.',
+    ],
+    mistakes: ['Bent-back wrist', 'Bouncing the elbow off the floor', 'Elbow flared straight out to 90°'],
+    variants: {
+      home:    { name: 'KB Floor Press', tip: 'Roll onto your side to pick up and put down the bell safely.' },
+      free:    { name: 'KB or DB Floor Press', tip: 'Two bells at once once one feels easy.' },
+      machine: { name: 'Seated Chest Press Machine', tip: 'Single-arm if the machine allows.' },
+    },
+  },
+
+  // ---- KB PULL ----
+  {
+    id: 'kbDeadlift', day: 'kb2', name: 'Kettlebell Deadlift', kind: 'compound', stat: 'legs',
+    muscles: { primary: ['glutes', 'hamstrings'], secondary: ['lowerBack', 'forearms', 'quads', 'traps'] },
+    nurse: 'The safe-lifting pattern: picking anything up from the floor with your hips, not your back.',
+    steps: [
+      'Stand with the bell between your feet, in line with your ankles.',
+      'Push your hips back and bend your knees until you can grip the handle with both hands. Back flat, chest proud.',
+      'Pull your shoulders down ("bend the handle") and stand up by driving the floor away.',
+      'Squeeze your glutes at the top, then hinge back down the same way.',
+    ],
+    mistakes: ['Rounding the back to reach the bell', 'Bell too far in front of you', 'Leaning back at the top'],
+    variants: {
+      home:    { name: 'KB Deadlift', tip: 'Heaviest bell you own. Too light? Do single-leg or pause 2s at the bottom.' },
+      free:    { name: 'KB Sumo Deadlift', tip: 'Two bells, or one heavy bell with a wide stance.' },
+      machine: { name: 'Trap Bar Deadlift', tip: 'Same pattern, heavier load.' },
+    },
+  },
+  {
+    id: 'kbRow', day: 'kb2', name: 'One-Arm Kettlebell Row', kind: 'compound', stat: 'pull', perSide: true,
+    muscles: { primary: ['lats', 'upperBack'], secondary: ['rearDelts', 'biceps', 'forearms'] },
+    nurse: 'Back strength for boosting patients up in bed, and it pulls your shoulders back from charting posture.',
+    steps: [
+      'Hand and knee on a bench (or staggered stance, free hand on your thigh), back flat.',
+      'Let the bell hang under your shoulder.',
+      'Row it to your hip, elbow close to your side, and squeeze your shoulder blade back.',
+      'Lower slowly. Finish one side, then switch.',
+    ],
+    mistakes: ['Twisting the torso to lift', 'Pulling to the chest instead of the hip', 'Shrugging'],
+    variants: {
+      home:    { name: 'One-Arm KB Row', tip: 'Use the bench for support.' },
+      free:    { name: 'KB Gorilla Row', tip: 'Two bells on the floor, wide stance, alternate rows.' },
+      machine: { name: 'Single-Arm Cable Row', tip: 'Pull to the hip, not the chest.' },
+    },
+  },
+  {
+    id: 'kbSingleSwing', day: 'kb2', name: 'Single-Arm Swing', kind: 'compound', stat: 'legs', perSide: true,
+    fixed: { sets: 4, reps: '10', rest: 60 },
+    muscles: { primary: ['glutes', 'hamstrings', 'obliques'], secondary: ['forearms', 'lats', 'upperBack'] },
+    nurse: 'Builds the grip and anti-twist strength for lifting with one hand while the other steadies a patient.',
+    steps: [
+      'Set up like a two-hand swing, gripping the handle with one hand. Free arm out to the side or by your hip.',
+      'Hike the bell back, snap your hips, let it float to chest height.',
+      'Keep your shoulders square to the front. Do not let the bell twist your body.',
+      'Do all reps on one side, then switch. Hand-to-hand switches are a fun progression.',
+    ],
+    mistakes: ['Rotating toward the bell', 'Shoulder shrugging up at the top', 'Lifting with the arm'],
+    variants: {
+      home:    { name: 'Single-Arm KB Swing', tip: 'Slightly lighter than your two-hand bell.' },
+      free:    { name: 'Single-Arm KB Swing', tip: 'Try hand-to-hand switches at the top.' },
+      machine: { name: 'Single-Arm Cable Pull-Through', tip: 'Low pulley, one handle.' },
+    },
+  },
+  {
+    id: 'kbHighPull', day: 'kb2', name: 'Kettlebell High Pull', kind: 'compound', stat: 'pull', perSide: true,
+    fixed: { sets: 3, reps: '8', rest: 60 },
+    muscles: { primary: ['upperBack', 'rearDelts', 'traps'], secondary: ['glutes', 'hamstrings', 'biceps'] },
+    nurse: 'Explosive upper-back power. Shapes the back of the shoulders so posture looks sharp.',
+    steps: [
+      'Start like a single-arm swing.',
+      'As the bell floats up, pull your elbow back and high, like starting a lawnmower, so the bell comes to your chest.',
+      'Punch it back out and let it swing down between your legs.',
+      'Finish all reps, then switch sides.',
+    ],
+    mistakes: ['Pulling with the arm before the hips snap', 'Elbow dropping low', 'Bell banging the forearm'],
+    variants: {
+      home:    { name: 'KB High Pull', tip: 'Learn the single-arm swing first.' },
+      free:    { name: 'KB High Pull', tip: 'Good bridge toward the snatch later.' },
+      machine: { name: 'Face Pull', tip: 'Rope at face height, elbows high.' },
+    },
+  },
+  {
+    id: 'kbCurl', day: 'kb2', name: 'Kettlebell Bottoms-Up Curl', kind: 'isolation', stat: 'pull',
+    muscles: { primary: ['biceps', 'forearms'], secondary: [] },
+    nurse: 'Arms that look trained, plus the grip for carrying and holding limbs.',
+    steps: [
+      'Hold the bell by the horns with both hands, bell hanging below the handle (or by the handle, bottom up, for one arm).',
+      'Elbows pinned to your sides, curl it up to your chest.',
+      'Squeeze, then lower slowly over 2–3 seconds.',
+    ],
+    mistakes: ['Swinging the hips', 'Elbows drifting forward', 'Dropping the bell fast'],
+    variants: {
+      home:    { name: 'KB Horn Curl', tip: 'Both hands on the horns. Bottoms-up one-arm is harder.' },
+      free:    { name: 'KB or DB Curl', tip: 'Hammer grip works the forearms more.' },
+      machine: { name: 'Cable Curl', tip: 'Slow lowering beats heavy weight.' },
+    },
+  },
+  {
+    id: 'kbGetUp', day: 'kb2', name: 'Turkish Get-Up', kind: 'isolation', core: true, perSide: true,
+    fixed: { sets: 3, reps: '1–2', rest: 60 },
+    muscles: { primary: ['abs', 'obliques', 'frontDelts'], secondary: ['glutes', 'triceps', 'upperBack'] },
+    nurse: 'Floor to standing under control: exactly what you need to get up and down from the floor with a patient.',
+    steps: [
+      'Lie on your back, bell pressed straight up in your right hand, right knee bent, left arm and leg out at 45°.',
+      'Eyes on the bell. Roll onto your left elbow, then your left hand.',
+      'Lift your hips into a bridge, sweep your left leg under you to a kneel.',
+      'Stand up out of the lunge. Reverse every step slowly to lie back down. Switch sides.',
+    ],
+    mistakes: ['Taking your eyes off the bell', 'Bent arm under the bell', 'Rushing the steps'],
+    variants: {
+      home:    { name: 'Turkish Get-Up', tip: 'Learn it first with a shoe balanced on your fist instead of a bell.' },
+      free:    { name: 'Turkish Get-Up', tip: 'Go slow. Quality over load.' },
+      machine: { name: 'Half Get-Up', tip: 'Just to the tall-sit position if space is tight.' },
+    },
+  },
+
+  // ---- KB LEGS ----
+  {
+    id: 'kbClean', day: 'kb3', name: 'Kettlebell Clean', kind: 'compound', stat: 'legs', perSide: true,
+    fixed: { sets: 4, reps: '6', rest: 60 },
+    muscles: { primary: ['glutes', 'hamstrings'], secondary: ['upperBack', 'forearms', 'biceps', 'abs'] },
+    nurse: 'Gets the bell from the floor to your shoulder with your hips, the same smart lifting that saves your back.',
+    steps: [
+      'Start like a single-arm swing.',
+      'Snap your hips, keep the bell close, and "zip up a jacket" so it travels up your body.',
+      'Let your hand slide around the handle so the bell lands softly in the rack: on your forearm, wrist straight, elbow tucked.',
+      'Drop it back between your legs and repeat. Finish one side, then switch.',
+    ],
+    mistakes: ['Bell flipping over and banging your wrist (keep it closer)', 'Curling it with the arm', 'Elbow flared out in the rack'],
+    variants: {
+      home:    { name: 'KB Clean', tip: 'Wear a long sleeve while learning.' },
+      free:    { name: 'Double KB Clean', tip: 'Two bells once one side feels smooth.' },
+      machine: { name: 'Dumbbell Hang Clean', tip: 'Same hip snap with a dumbbell.' },
+    },
+  },
+  {
+    id: 'kbRackLunge', day: 'kb3', name: 'Front-Rack Reverse Lunge', kind: 'compound', stat: 'legs', perSide: true,
+    muscles: { primary: ['quads', 'glutes'], secondary: ['hamstrings', 'abs', 'upperBack'] },
+    nurse: 'Single-leg strength for kneeling and stepping, with the bell in the rack making your core work too.',
+    steps: [
+      'Clean the bell to the rack position on one side.',
+      'Step that same-side leg back and lower until the back knee nearly touches the floor.',
+      'Front shin stays fairly vertical, torso tall.',
+      'Drive through the front heel to stand. Finish one side, then switch the bell and leg.',
+    ],
+    mistakes: ['Leaning toward the bell', 'Front knee caving in', 'Short, choppy steps'],
+    variants: {
+      home:    { name: 'Front-Rack Reverse Lunge', tip: 'Goblet hold is easier if the rack feels shaky.' },
+      free:    { name: 'Double Front-Rack Reverse Lunge', tip: 'Two bells for more load.' },
+      machine: { name: 'Smith Machine Reverse Lunge', tip: 'Bar guides the path.' },
+    },
+  },
+  {
+    id: 'kbSLDL', day: 'kb3', name: 'Single-Leg Romanian Deadlift', kind: 'compound', stat: 'legs', perSide: true,
+    muscles: { primary: ['hamstrings', 'glutes'], secondary: ['lowerBack', 'abs', 'calves'] },
+    nurse: 'Balance plus hamstring strength. Great for ankles, knees and hips that take a beating on shifts.',
+    steps: [
+      'Hold the bell in the hand opposite your standing leg.',
+      'Soft knee, hinge forward as the free leg reaches straight back. Hips stay square to the floor.',
+      'Lower until you feel a strong hamstring stretch, bell near the floor.',
+      'Drive your hip forward to stand. Finish one side, then switch.',
+    ],
+    mistakes: ['Hips opening up toward the ceiling', 'Rounding the back', 'Rushing (balance comes from going slow)'],
+    variants: {
+      home:    { name: 'Single-Leg KB RDL', tip: 'Lightly touch a wall with the free hand at first.' },
+      free:    { name: 'Single-Leg KB RDL', tip: 'Bell in both hands is easier to balance.' },
+      machine: { name: 'Single-Leg Cable RDL', tip: 'Low pulley, opposite hand.' },
+    },
+  },
+  {
+    id: 'kbThruster', day: 'kb3', name: 'Kettlebell Thruster', kind: 'compound', stat: 'legs',
+    fixed: { sets: 3, reps: '10', rest: 60 },
+    muscles: { primary: ['quads', 'glutes', 'frontDelts'], secondary: ['triceps', 'abs', 'upperBack'] },
+    nurse: 'Full-body conditioning: legs drive the bell overhead. Big calorie burn in very little time.',
+    steps: [
+      'Hold the bell by the horns at your chest, like a goblet squat.',
+      'Squat down with your chest up.',
+      'Drive up hard and use that momentum to press the bell overhead in one smooth motion.',
+      'Bring it back to your chest as you sink into the next squat.',
+    ],
+    mistakes: ['Pausing between squat and press (it should flow)', 'Arching the lower back overhead', 'Half squats'],
+    variants: {
+      home:    { name: 'Goblet Thruster', tip: 'Lighter bell than your goblet squat.' },
+      free:    { name: 'Double KB Thruster', tip: 'Two bells in the rack position.' },
+      machine: { name: 'Dumbbell Thruster', tip: 'One or two dumbbells.' },
+    },
+  },
+  {
+    id: 'kbRackCarry', day: 'kb3', name: 'Front-Rack Carry', kind: 'isolation', core: true, unit: 'sec', perSide: true,
+    fixed: { sets: 3, reps: '30–40', rest: 45 },
+    muscles: { primary: ['abs', 'obliques'], secondary: ['upperBack', 'frontDelts', 'forearms', 'glutes'] },
+    nurse: 'Carrying something heavy against your body without leaning: equipment, supplies, a child.',
+    steps: ['Clean the bell to the rack on one side.', 'Walk slowly, standing perfectly tall, ribs down, breathing normally.', 'Switch sides each set.'],
+    mistakes: ['Leaning away from the bell', 'Holding your breath', 'Elbow drifting out'],
+    variants: {
+      home:    { name: 'Front-Rack Carry', tip: 'March in place if space is tight.' },
+      free:    { name: 'Front-Rack or Suitcase Carry', tip: 'Mix the two for variety.' },
+      machine: { name: 'Dumbbell Rack Carry', tip: 'Hold a dumbbell at your shoulder.' },
+    },
+  },
+  {
+    id: 'kbPullThrough', day: 'kb3', name: 'Plank Pull-Through', kind: 'isolation', core: true, perSide: true,
+    fixed: { sets: 3, reps: '8', rest: 45 },
+    muscles: { primary: ['abs', 'obliques'], secondary: ['frontDelts', 'lats', 'triceps'] },
+    nurse: 'A flat, braced core while one arm works, like reaching across a bed while you stabilize.',
+    steps: [
+      'High plank, feet a bit wider than hips, bell just outside your left hand.',
+      'Reach under with your right hand and drag the bell to the right side.',
+      'Keep your hips still and level the whole time.',
+      'Switch hands and drag it back. That is 1 rep per side.',
+    ],
+    mistakes: ['Hips rocking or rising', 'Feet too close together', 'Rushing the drag'],
+    variants: {
+      home:    { name: 'Plank Pull-Through', tip: 'Drop to your knees to make it easier.' },
+      free:    { name: 'Plank Pull-Through', tip: 'Heavier bell or feet closer = harder.' },
+      machine: { name: 'Cable Pallof Press', tip: 'Anti-rotation alternative.' },
+    },
+  },
 ];
 
 export const CARDIO: Cardio[] = [
@@ -567,14 +796,14 @@ export const CARDIO: Cardio[] = [
 export const STRETCHES: Stretch[] = [
   // ---------- warm-ups ----------
   {
-    id: 'catCow', name: 'Cat-Cow', phase: 'warmup', dose: '8 slow reps', days: ['push', 'pull', 'legs', 'kb'],
+    id: 'catCow', name: 'Cat-Cow', phase: 'warmup', dose: '8 slow reps', days: ['push', 'pull', 'legs', 'kb', 'kb2', 'kb3'],
     muscles: { primary: ['lowerBack', 'upperBack'], secondary: ['abs'] },
     nurse: 'Wakes up a spine that has been bent over beds and charts all day.',
     steps: ['On hands and knees, hands under shoulders, knees under hips.', 'Inhale: drop your belly, lift your chest and tailbone (cow).', 'Exhale: round your back up toward the ceiling, tuck your chin (cat).', 'Move slowly, one vertebra at a time.'],
     mistakes: ['Rushing', 'Only moving the neck'],
   },
   {
-    id: 'armCircles', name: 'Arm Circles', phase: 'warmup', dose: '10 each direction', days: ['push', 'pull', 'kb'],
+    id: 'armCircles', name: 'Arm Circles', phase: 'warmup', dose: '10 each direction', days: ['push', 'pull', 'kb', 'kb2', 'kb3'],
     muscles: { primary: ['frontDelts', 'sideDelts', 'rearDelts'], secondary: ['traps'] },
     nurse: 'Gets blood into the shoulders before pressing and pulling.',
     steps: ['Stand tall, arms straight out to the sides.', 'Make small circles, gradually getting bigger.', 'Reverse direction.'],
@@ -588,7 +817,7 @@ export const STRETCHES: Stretch[] = [
     mistakes: ['Knees separating', 'Forcing the arm to the floor'],
   },
   {
-    id: 'worldsGreatest', name: "World's Greatest Stretch", phase: 'warmup', dose: '5 / side', days: ['legs', 'kb', 'cardio'],
+    id: 'worldsGreatest', name: "World's Greatest Stretch", phase: 'warmup', dose: '5 / side', days: ['legs', 'kb', 'kb2', 'kb3', 'cardio'],
     muscles: { primary: ['glutes', 'quads', 'hamstrings'], secondary: ['upperBack', 'obliques'] },
     nurse: 'Opens the hips, hamstrings and upper back in one move.',
     steps: ['Step into a long lunge, right foot forward. Put your left hand on the floor.', 'Drop your right elbow toward the inside of your right foot.', 'Rotate and reach your right arm up to the ceiling.', 'Put the hand down, straighten the front leg to stretch the hamstring, then switch sides.'],
@@ -611,7 +840,7 @@ export const STRETCHES: Stretch[] = [
 
   // ---------- cool-downs ----------
   {
-    id: 'doorwayPec', name: 'Doorway Chest Stretch', phase: 'cooldown', dose: '30s / side', days: ['push', 'kb'],
+    id: 'doorwayPec', name: 'Doorway Chest Stretch', phase: 'cooldown', dose: '30s / side', days: ['push', 'kb', 'kb2', 'kb3'],
     muscles: { primary: ['chest'], secondary: ['frontDelts'] },
     nurse: 'Tight chest muscles pull your shoulders forward. This brings them back.',
     steps: ['Put your forearm on a door frame, elbow at shoulder height.', 'Step through with the same-side foot until you feel a chest stretch.', 'Breathe and hold.'],
@@ -632,7 +861,7 @@ export const STRETCHES: Stretch[] = [
     mistakes: ['Pulling on the elbow joint itself', 'Shrugging'],
   },
   {
-    id: 'childPose', name: "Child's Pose (side reach)", phase: 'cooldown', dose: '45s total', days: ['pull'],
+    id: 'childPose', name: "Child's Pose (side reach)", phase: 'cooldown', dose: '45s total', days: ['pull', 'kb2'],
     muscles: { primary: ['lats', 'lowerBack'], secondary: ['glutes'] },
     nurse: 'Decompresses the lower back after a long shift or heavy rows.',
     steps: ['Kneel, big toes together, knees wide. Sit back on your heels.', 'Walk your hands forward and rest your forehead down.', 'Walk both hands to the right for 15s, then to the left to stretch each lat.'],
@@ -646,28 +875,28 @@ export const STRETCHES: Stretch[] = [
     mistakes: ['Yanking the head', 'Letting the held shoulder rise'],
   },
   {
-    id: 'forearm', name: 'Wrist & Forearm Stretch', phase: 'cooldown', dose: '20s each way / side', days: ['pull'],
+    id: 'forearm', name: 'Wrist & Forearm Stretch', phase: 'cooldown', dose: '20s each way / side', days: ['pull', 'kb2'],
     muscles: { primary: ['forearms'], secondary: [] },
     nurse: 'For forearms worn out by gripping, typing and med passes.',
     steps: ['Arm straight in front, palm up. Gently pull the fingers down and back with the other hand.', 'Then palm down and gently press the back of the hand toward you.'],
     mistakes: ['Bending the elbow', 'Pushing into tingling or pain'],
   },
   {
-    id: 'hipFlexor', name: 'Half-Kneeling Hip Flexor Stretch', phase: 'cooldown', dose: '30–45s / side', days: ['legs', 'kb', 'cardio'],
+    id: 'hipFlexor', name: 'Half-Kneeling Hip Flexor Stretch', phase: 'cooldown', dose: '30–45s / side', days: ['legs', 'kb', 'kb2', 'kb3', 'cardio'],
     muscles: { primary: ['quads'], secondary: ['glutes', 'abs'] },
     nurse: 'Tight hip flexors from standing and charting pull on the lower back. This is one of the best stretches for nurse back pain.',
     steps: ['Kneel on one knee (use a pad), other foot forward.', 'Squeeze the glute of the kneeling leg and tuck your tailbone under.', 'Shift forward slightly until you feel it in the front of the hip. Reach the same-side arm up for more.'],
     mistakes: ['Arching the lower back instead of tucking', 'Lunging too far forward'],
   },
   {
-    id: 'hamstringStretch', name: 'Lying Hamstring Stretch', phase: 'cooldown', dose: '30s / side', days: ['legs', 'kb', 'cardio'],
+    id: 'hamstringStretch', name: 'Lying Hamstring Stretch', phase: 'cooldown', dose: '30s / side', days: ['legs', 'kb', 'kb2', 'kb3', 'cardio'],
     muscles: { primary: ['hamstrings'], secondary: ['calves'] },
     nurse: 'Loose hamstrings let you hinge without rounding your back.',
     steps: ['Lie on your back. Loop a towel or strap around one foot.', 'Raise the straight leg until you feel a stretch. Keep the other leg flat.', 'Relax and breathe.'],
     mistakes: ['Lifting the hips', 'Bending the knee a lot'],
   },
   {
-    id: 'figure4', name: 'Figure-4 Glute Stretch', phase: 'cooldown', dose: '30s / side', days: ['legs'],
+    id: 'figure4', name: 'Figure-4 Glute Stretch', phase: 'cooldown', dose: '30s / side', days: ['legs', 'kb3'],
     muscles: { primary: ['glutes'], secondary: ['lowerBack'] },
     nurse: 'Relieves hip and lower back tightness. Can help sciatic-type aches.',
     steps: ['Lie on your back, knees bent.', 'Cross your right ankle over your left knee.', 'Pull the left thigh toward your chest until you feel the right glute stretch.'],

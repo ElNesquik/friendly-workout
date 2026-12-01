@@ -3,7 +3,7 @@ export type MuscleId =
   | 'lats' | 'traps' | 'upperBack' | 'lowerBack' | 'glutes' | 'quads' | 'hamstrings' | 'calves';
 export type GoalId = 'strength' | 'hypertrophy' | 'endurance';
 export type EquipId = 'home' | 'free' | 'machine';
-export type DayId = 'push' | 'pull' | 'legs' | 'kb' | 'cardio';
+export type DayId = 'push' | 'pull' | 'legs' | 'kb' | 'kb2' | 'kb3' | 'cardio';
 export type SessionDay = DayId | 'stretch';
 
 export interface Muscles { primary: MuscleId[]; secondary: MuscleId[] }
