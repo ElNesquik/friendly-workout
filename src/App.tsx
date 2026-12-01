@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Dialog, DialogHeader} from '@astryxdesign/core/Dialog';
 import {Heading} from '@astryxdesign/core/Heading';
@@ -27,7 +27,14 @@ export default function App() {
   const showToast = useToast();
   const toast = (body: string) => showToast({body, uniqueID: body});
 
-  const go = (v: View) => { setView(v); window.scrollTo(0, 0); };
+  // Each screen change is a history entry, so the back arrow, Android's back button and swipe-back all return to the previous screen.
+  const go = (v: View) => { if (v !== view) history.pushState({v}, ''); setView(v); window.scrollTo(0, 0); };
+  const back = () => (history.state?.v ? history.back() : go('home'));
+  useEffect(() => {
+    const onPop = (e: PopStateEvent) => { setView((e.state?.v as View) ?? 'home'); window.scrollTo(0, 0); };
+    addEventListener('popstate', onPop);
+    return () => removeEventListener('popstate', onPop);
+  }, []);
   const start = (day: SessionDay) => {
     if (day === 'cardio') { update(d => { d.cardioPick = null; d.sdone = {}; }); return go('cardio'); }
     if (s.session && s.session.day !== day && !confirm(`Abort your unfinished ${dayInfo(s.session.day).name} mission?`)) return;
@@ -40,7 +47,7 @@ export default function App() {
   };
   const chart = (id: string) => {
     update(d => { d.chartEx = id; });
-    setView('profile');
+    go('profile');
     requestAnimationFrame(() => document.getElementById('progress')?.scrollIntoView());
   };
   const tab = view === 'session' || view === 'cardio' ? 'home' : view;
@@ -50,7 +57,10 @@ export default function App() {
     <VStack gap={0} className="app">
       <HStack gap={2} vAlign="center" hAlign="between" className="topbar">
         <HStack gap={2} vAlign="center">
-          <Text className="logo" aria-hidden>◆</Text>
+          {view === 'home'
+            ? <Text className="logo" aria-hidden>◆</Text>
+            : <Button variant="ghost" isIconOnly label="Back" className="backbtn" onClick={back}
+                icon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>} />}
           <Heading level={1} className="brand">Friendly Workout</Heading>
         </HStack>
         <Text type="supporting" className="readout topstat" hasTabularNumbers>

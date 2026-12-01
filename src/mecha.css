@@ -270,3 +270,7 @@ body::before {
   background: rgba(40, 40, 42, 0.5); border-top: 1px solid rgba(255, 255, 255, 0.18); border-radius: 18px 18px 0 0;
   -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%);
 }
+
+/* back arrow in the top bar: the closet's cut-corner ghost button */
+.backbtn { background: var(--glass-raised); color: var(--color-text-primary); border-radius: 0;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
