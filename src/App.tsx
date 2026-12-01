@@ -11,13 +11,14 @@ import {EmomTimer, RestTimer, unlockAudio} from './components/RestTimer';
 import {dayInfo, finishSession, levelInfo, logCardio, startSession, title} from './game';
 import {update, useStore} from './store';
 import type {Result, SessionDay} from './types';
+import {Builder} from './views/Builder';
 import {Cardio} from './views/Cardio';
 import {Home} from './views/Home';
 import {Library} from './views/Library';
 import {Profile} from './views/Profile';
 import {Session} from './views/Session';
 
-type View = 'home' | 'session' | 'cardio' | 'library' | 'profile';
+type View = 'home' | 'session' | 'cardio' | 'library' | 'profile' | 'builder';
 
 export default function App() {
   const s = useStore();
@@ -25,6 +26,7 @@ export default function App() {
   const [rest, setRest] = useState<{end: number; total: number} | null>(null);
   const [emom, setEmom] = useState<number | null>(null); // start time while the EMOM timer runs
   const [result, setResult] = useState<Result | null>(null);
+  const [editId, setEditId] = useState<string | null>(null); // custom workout open in the builder (null = new)
   const showToast = useToast();
   const toast = (body: string) => showToast({body, uniqueID: body});
 
@@ -38,7 +40,7 @@ export default function App() {
   }, []);
   const start = (day: SessionDay) => {
     if (day === 'cardio') { update(d => { d.cardioPick = null; d.sdone = {}; }); return go('cardio'); }
-    if (s.session && s.session.day !== day && !confirm(`Abort your unfinished ${dayInfo(s.session.day).name} mission?`)) return;
+    if (s.session && s.session.day !== day && !confirm(`Abort your unfinished ${dayInfo(s.session.day, s.customs).name} mission?`)) return;
     if (!s.session || s.session.day !== day) update(d => startSession(d, day));
     go('session');
   };
@@ -51,7 +53,8 @@ export default function App() {
     go('profile');
     requestAnimationFrame(() => document.getElementById('progress')?.scrollIntoView());
   };
-  const tab = view === 'session' || view === 'cardio' ? 'home' : view;
+  const build = (id: string | null) => { setEditId(id); go('builder'); };
+  const tab = view === 'session' || view === 'cardio' || view === 'builder' ? 'home' : view;
   const L = levelInfo(s.xp);
 
   return (
@@ -71,14 +74,15 @@ export default function App() {
       <VStack gap={0} className="hazard" aria-hidden />
 
       <VStack gap={4} className="page">
-        {view === 'home' && <Home onStart={start} onResume={() => go('session')} />}
+        {view === 'home' && <Home onStart={start} onResume={() => go('session')} onBuild={build} />}
+        {view === 'builder' && <Builder key={editId ?? 'new'} id={editId} onDone={back} />}
         {view === 'session' && s.session && (
           <Session onRest={sec => { if (!emom) setRest({end: Date.now() + sec * 1000, total: sec}); }} onChart={chart}
             emomOn={!!emom} onEmom={() => { unlockAudio(); setRest(null); setEmom(Date.now()); }}
             onFinish={() => done(update(finishSession))}
             onDiscard={() => { if (confirm('Abort this mission? No XP will be saved.')) { update(d => { d.session = null; d.sdone = {}; }); setRest(null); setEmom(null); go('home'); } }} />
         )}
-        {view === 'session' && !s.session && <Home onStart={start} onResume={() => go('session')} />}
+        {view === 'session' && !s.session && <Home onStart={start} onResume={() => go('session')} onBuild={build} />}
         {view === 'cardio' && <Cardio onBack={() => go('home')} onLog={min => done(update(d => logCardio(d, min)))} />}
         {view === 'library' && <Library onChart={chart} />}
         {view === 'profile' && <Profile toast={toast} />}

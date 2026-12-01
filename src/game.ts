@@ -1,11 +1,19 @@
 // Pure game + training logic. No React in here.
-import {BADGES, CARDIO, DAYS, EXERCISES, GOALS, POST_SHIFT, STRETCHES, TITLES} from './data';
-import type {Badge, DayId, Exercise, Log, LoggedSet, Result, Scheme, SessionDay, SessionSet, State} from './types';
+import {BADGES, CARDIO, DAYS, EXERCISES, GOALS, MUSCLES, POST_SHIFT, STRETCHES, TITLES} from './data';
+import type {Badge, Custom, DayId, DayInfo, Exercise, Log, LoggedSet, MuscleId, Result, Scheme, SessionDay, SessionSet, State} from './types';
 
 export const XP = {set: 10, finish: 50, pr: 25, badge: 30, cardioPerMin: 2, stretch: 5, recovery: 20};
 
 export const STRETCH_DAY = {name: 'Post-Shift Stretch', icon: '🧘', sub: 'Hips · Calves · Back · Neck', focus: '10 minutes to undo a 12-hour shift.'};
-export const dayInfo = (d: SessionDay) => (d === 'stretch' ? STRETCH_DAY : DAYS[d]);
+export const customFor = (customs: Custom[], d: SessionDay) => customs.find(c => `c:${c.id}` === d);
+export const dayInfo = (d: SessionDay, customs: Custom[] = []): DayInfo => {
+  if (d === 'stretch') return STRETCH_DAY;
+  if (d.startsWith('c:')) {
+    const c = customFor(customs, d);
+    return {name: c?.name ?? 'Custom workout', icon: '🧩', sub: c ? `${c.ex.length} exercises` : '', focus: 'Your custom workout.'};
+  }
+  return DAYS[d as DayId];
+};
 
 export const exById = Object.fromEntries(EXERCISES.map(e => [e.id, e]));
 export const cardioById = Object.fromEntries(CARDIO.map(c => [c.id, c]));
@@ -18,7 +26,7 @@ const daysBetween = (a: string, b: string) => Math.round((+new Date(b) - +new Da
 
 export const freshState = (): State => ({
   goal: 'hypertrophy', equip: 'home', addons: true, xp: 0, logs: [], prs: {}, prCount: 0, badges: [], streak: 0,
-  lastDate: null, session: null, sdone: {}, cardioPick: null, chartEx: null, chartMetric: 'top',
+  lastDate: null, session: null, sdone: {}, cardioPick: null, chartEx: null, chartMetric: 'top', customs: [],
 });
 
 export const scheme = (s: State, ex: Exercise): Scheme =>
@@ -84,13 +92,22 @@ export const score = (ex: Exercise, x: LoggedSet) => (ex.bw || ex.unit === 'sec'
 export function startSession(s: State, day: SessionDay) {
   s.sdone = {};
   if (day === 'stretch') { s.session = {day, start: Date.now(), xp: 0, entries: {}, warmup: [], cooldown: [...POST_SHIFT]}; return; }
-  const d = day as DayId;
+  const custom = customFor(s.customs, day);
+  const list = custom ? custom.ex.map(id => exById[id]).filter(Boolean) : EXERCISES.filter(e => e.day === day && (!e.addon || s.addons));
+  // a custom workout gets the 3 warm-ups / 4 cool-downs (from its days) that best match the muscles it trains
+  const days = custom ? [...new Set(list.map(e => e.day))] : [day as DayId];
+  const worked = new Set(list.flatMap(e => e.muscles.primary));
+  const fit = (x: (typeof STRETCHES)[number]) => x.muscles.primary.filter(m => worked.has(m)).length;
+  const st = (phase: 'warmup' | 'cooldown') => {
+    const all = STRETCHES.filter(x => x.phase === phase && x.days.some(d => days.includes(d)));
+    return (custom ? all.sort((a, b) => fit(b) - fit(a)).slice(0, phase === 'warmup' ? 3 : 4) : all).map(x => x.id);
+  };
   const entries: Record<string, SessionSet[]> = {};
-  EXERCISES.filter(e => e.day === d && (!e.addon || s.addons)).forEach(ex => {
+  list.forEach(ex => {
     const last = lastSets(s, ex.id), w = last ? last[last.length - 1].w : null;
     entries[ex.id] = Array.from({length: scheme(s, ex).sets}, () => ({w: ex.bw ? 0 : w, r: null, done: false}));
   });
-  s.session = {day, start: Date.now(), xp: 0, entries, warmup: stretchesFor(d, 'warmup'), cooldown: stretchesFor(d, 'cooldown')};
+  s.session = {day, start: Date.now(), xp: 0, entries, warmup: st('warmup'), cooldown: st('cooldown')};
 }
 
 function complete(s: State, log: Log, gained: number, lines: string[]): Result {
@@ -171,4 +188,45 @@ export function metricsFor(ex: Exercise): Record<string, {label: string; unit: s
   return {top: {label: 'Top weight', unit: 'lb', help: 'Heaviest weight you lifted each workout.'},
     e1rm: {label: 'Est. max', unit: 'lb', help: 'Estimated 1-rep max from your best set. Rises when you add weight OR reps.'},
     volume: {label: 'Volume', unit: 'lb', help: 'Weight × reps for every set, added up. Total work done.'}};
+}
+
+// ---------- muscle balance (custom workout builder) ----------
+export const REGIONS: Record<'upper' | 'lower' | 'core', MuscleId[]> = {
+  upper: ['chest', 'frontDelts', 'sideDelts', 'rearDelts', 'biceps', 'triceps', 'forearms', 'lats', 'traps', 'upperBack'],
+  lower: ['glutes', 'quads', 'hamstrings', 'calves'],
+  core: ['abs', 'obliques', 'lowerBack'],
+};
+const KEY_MUSCLES: MuscleId[] = ['chest', 'lats', 'upperBack', 'frontDelts', 'sideDelts', 'quads', 'glutes', 'hamstrings', 'abs'];
+
+/** Sets per muscle for a list of exercises: a set counts fully for main muscles, half for helpers. */
+export function balance(s: State, ids: string[]) {
+  const m = Object.fromEntries(Object.keys(MUSCLES).map(k => [k, 0])) as Record<MuscleId, number>;
+  // region totals use main muscles only, each exercise's sets split among them (helper muscles would inflate the upper body)
+  const r = {upper: 0, lower: 0, core: 0};
+  const regionOf = (k: MuscleId) => (REGIONS.lower.includes(k) ? 'lower' : REGIONS.core.includes(k) ? 'core' : 'upper');
+  for (const id of ids) {
+    const ex = exById[id]; if (!ex) continue;
+    const n = scheme(s, ex).sets;
+    ex.muscles.primary.forEach(k => { m[k] += n; r[regionOf(k)] += n / ex.muscles.primary.length; });
+    ex.muscles.secondary.forEach(k => { m[k] += n / 2; });
+  }
+  const {upper, lower, core} = r;
+  const push = m.chest + m.frontDelts + m.triceps, pull = m.lats + m.upperBack + m.rearDelts + m.biceps;
+  const legShare = upper + lower ? lower / (upper + lower) : 0;
+  const notes: {warn: boolean; text: string}[] = [];
+  if (ids.length) {
+    const pct = Math.round(legShare * 100);
+    if (legShare < 0.3) notes.push({warn: true, text: `Upper-body heavy: legs get only ${pct}% of the work. Add squats, lunges, deadlifts or swings so your legs keep up with your upper body.`});
+    else if (legShare > 0.6) notes.push({warn: true, text: `Lower-body heavy: legs get ${pct}% of the work. Add presses and rows so your upper body keeps up.`});
+    else notes.push({warn: false, text: `Upper and lower body are proportional (legs get ${pct}% of the work).`});
+    if (pull < push * 0.8) notes.push({warn: true, text: 'More pushing than pulling. Add rows or pull-ups: they balance the chest and keep your shoulders from rounding forward.'});
+    else if (push < pull * 0.6) notes.push({warn: true, text: 'Much more pulling than pushing. Add a press or push-up so the chest and shoulders keep up.'});
+    else if (push + pull) notes.push({warn: false, text: 'Pushing and pulling are balanced.'});
+    const missed = KEY_MUSCLES.filter(k => !m[k]).map(k => MUSCLES[k]);
+    if (missed.length) notes.push({warn: true, text: `Not trained at all: ${missed.join(', ')}.`});
+    if (!core) notes.push({warn: true, text: 'No core work. Add a carry, get-up, plank or dead bug.'});
+    const top = (Object.keys(m) as MuscleId[]).filter(k => m[k]).sort((a, b) => m[b] - m[a]).slice(0, 3).map(k => MUSCLES[k]);
+    notes.push({warn: false, text: `Hit hardest: ${top.join(', ')}.`});
+  }
+  return {m, upper, lower, core, legShare, notes};
 }

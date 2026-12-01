@@ -4,7 +4,8 @@ export type MuscleId =
 export type GoalId = 'strength' | 'hypertrophy' | 'endurance';
 export type EquipId = 'home' | 'free' | 'machine';
 export type DayId = 'push' | 'pull' | 'legs' | 'kb' | 'kb2' | 'kb3' | 'cardio';
-export type SessionDay = DayId | 'stretch';
+export type SessionDay = DayId | 'stretch' | `c:${string}`; // c:<id> = a custom workout
+export interface Custom { id: string; name: string; ex: string[] }
 
 export interface Muscles { primary: MuscleId[]; secondary: MuscleId[] }
 export interface Scheme { sets: number; reps: string; rest: number }
@@ -74,6 +75,7 @@ export interface State {
   cardioPick: string | null;
   chartEx: string | null;
   chartMetric: string;
+  customs: Custom[];
 }
 
 export interface Result { xp: number; lines: string[]; badges: Badge[]; levelUp: number | null; streak: number }

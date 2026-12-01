@@ -31,7 +31,7 @@ export function Profile({toast}: {toast: (msg: string) => void}) {
   const history = s.logs.slice(-15).reverse().map((l, i) => ({
     id: i,
     date: new Date(l.ts).toLocaleDateString(undefined, {month: 'short', day: 'numeric'}),
-    mission: `${dayInfo(l.day).icon} ${l.type === 'cardio' ? cardioById[l.activity!]?.name : dayInfo(l.day).name}`,
+    mission: `${dayInfo(l.day, s.customs).icon} ${l.type === 'cardio' ? cardioById[l.activity!]?.name : dayInfo(l.day, s.customs).name}`,
     done: l.type === 'cardio' ? `${l.minutes} min` : l.type === 'stretch' ? `${l.stretches?.length ?? 0} stretches` : `${Object.values(l.entries).flat().length} sets`,
     xp: `+${l.xp}`,
   }));

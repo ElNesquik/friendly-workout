@@ -19,7 +19,7 @@ export function Session({onFinish, onDiscard, onRest, onChart, emomOn, onEmom}: 
 }) {
   const s = useStore();
   const sess = s.session!;
-  const d = dayInfo(sess.day), rec = sess.day === 'stretch';
+  const d = dayInfo(sess.day, s.customs), rec = sess.day === 'stretch';
   const sets = Object.values(sess.entries).flat(), setsDone = sets.filter(x => x.done).length;
   const st = [...sess.warmup, ...sess.cooldown], stDone = st.filter(id => s.sdone[id]).length;
   return (

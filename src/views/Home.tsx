@@ -41,13 +41,13 @@ export function PilotCard() {
   );
 }
 
-export function Home({onStart, onResume}: {onStart: (d: SessionDay) => void; onResume: () => void}) {
+export function Home({onStart, onResume, onBuild}: {onStart: (d: SessionDay) => void; onResume: () => void; onBuild: (id: string | null) => void}) {
   const s = useStore();
   const nd = nextDay(s);
   return (
     <VStack gap={4}>
       <PilotCard />
-      {s.session && <Button variant="primary" size="lg" width="100%" label={`▶ Resume ${dayInfo(s.session.day).name}`} onClick={onResume} />}
+      {s.session && <Button variant="primary" size="lg" width="100%" label={`▶ Resume ${dayInfo(s.session.day, s.customs).name}`} onClick={onResume} />}
 
       <HudTitle>Select mission</HudTitle>
       <Grid columns={2} gap={2}>
@@ -73,6 +73,23 @@ export function Home({onStart, onResume}: {onStart: (d: SessionDay) => void; onR
           </VStack>
         </HStack>
       </ClickableCard>
+
+      <HudTitle>Custom workouts</HudTitle>
+      {s.customs.map(c => (
+        <HStack key={c.id} gap={2} vAlign="center">
+          <ClickableCard label={`Start ${c.name}`} onClick={() => onStart(`c:${c.id}`)} padding={3} width="100%">
+            <HStack gap={3} vAlign="center" className="mission">
+              <Text className="mission-icon" aria-hidden>🧩</Text>
+              <VStack gap={0.5}>
+                <Heading level={4}>{c.name}</Heading>
+                <Text type="supporting">{c.ex.length} exercises</Text>
+              </VStack>
+            </HStack>
+          </ClickableCard>
+          <Button variant="secondary" label="Edit" onClick={() => onBuild(c.id)} />
+        </HStack>
+      ))}
+      <Button variant="secondary" width="100%" label="+ Build a custom workout" onClick={() => onBuild(null)} />
 
       <HudTitle>Loadout</HudTitle>
       <Panel tag="TRAINING GOAL">
