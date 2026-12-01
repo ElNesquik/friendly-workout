@@ -7,7 +7,7 @@ import {Tab, TabList} from '@astryxdesign/core/TabList';
 import {Text} from '@astryxdesign/core/Text';
 import {useToast} from '@astryxdesign/core/Toast';
 import {VStack} from '@astryxdesign/core/VStack';
-import {RestTimer} from './components/RestTimer';
+import {EmomTimer, RestTimer, unlockAudio} from './components/RestTimer';
 import {dayInfo, finishSession, levelInfo, logCardio, startSession, title} from './game';
 import {update, useStore} from './store';
 import type {Result, SessionDay} from './types';
@@ -23,6 +23,7 @@ export default function App() {
   const s = useStore();
   const [view, setView] = useState<View>(s.session ? 'session' : 'home');
   const [rest, setRest] = useState<{end: number; total: number} | null>(null);
+  const [emom, setEmom] = useState<number | null>(null); // start time while the EMOM timer runs
   const [result, setResult] = useState<Result | null>(null);
   const showToast = useToast();
   const toast = (body: string) => showToast({body, uniqueID: body});
@@ -43,7 +44,7 @@ export default function App() {
   };
   const done = (r: Result | string) => {
     if (typeof r === 'string') return toast(r);
-    setRest(null); setResult(r); go('profile');
+    setRest(null); setEmom(null); setResult(r); go('profile');
   };
   const chart = (id: string) => {
     update(d => { d.chartEx = id; });
@@ -72,9 +73,10 @@ export default function App() {
       <VStack gap={4} className="page">
         {view === 'home' && <Home onStart={start} onResume={() => go('session')} />}
         {view === 'session' && s.session && (
-          <Session onRest={sec => setRest({end: Date.now() + sec * 1000, total: sec})} onChart={chart}
+          <Session onRest={sec => { if (!emom) setRest({end: Date.now() + sec * 1000, total: sec}); }} onChart={chart}
+            emomOn={!!emom} onEmom={() => { unlockAudio(); setRest(null); setEmom(Date.now()); }}
             onFinish={() => done(update(finishSession))}
-            onDiscard={() => { if (confirm('Abort this mission? No XP will be saved.')) { update(d => { d.session = null; d.sdone = {}; }); setRest(null); go('home'); } }} />
+            onDiscard={() => { if (confirm('Abort this mission? No XP will be saved.')) { update(d => { d.session = null; d.sdone = {}; }); setRest(null); setEmom(null); go('home'); } }} />
         )}
         {view === 'session' && !s.session && <Home onStart={start} onResume={() => go('session')} />}
         {view === 'cardio' && <Cardio onBack={() => go('home')} onLog={min => done(update(d => logCardio(d, min)))} />}
@@ -83,6 +85,7 @@ export default function App() {
       </VStack>
 
       {rest && <RestTimer key={rest.end} end={rest.end} total={rest.total} onClose={() => setRest(null)} />}
+      {emom && <EmomTimer start={emom} onStop={() => setEmom(null)} />}
 
       <VStack gap={0} className="dock">
         <TabList value={tab} onChange={v => go(v as View)} layout="fill" size="lg">

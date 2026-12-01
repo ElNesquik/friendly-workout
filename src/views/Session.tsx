@@ -13,8 +13,9 @@ function StretchList({ids}: {ids: string[]}) {
   return <VStack gap={3}>{ids.map(id => <StretchCard key={id} st={stretchById[id]} />)}</VStack>;
 }
 
-export function Session({onFinish, onDiscard, onRest, onChart}: {
+export function Session({onFinish, onDiscard, onRest, onChart, emomOn, onEmom}: {
   onFinish: () => void; onDiscard: () => void; onRest: (sec: number) => void; onChart: (id: string) => void;
+  emomOn: boolean; onEmom: () => void;
 }) {
   const s = useStore();
   const sess = s.session!;
@@ -39,7 +40,9 @@ export function Session({onFinish, onDiscard, onRest, onChart}: {
       {sess.warmup.length > 0 && <><HudTitle>Warm-up</HudTitle>
         <Text type="supporting">Moving stretches, about 5 minutes. Gets your joints ready.</Text><StretchList ids={sess.warmup} /></>}
 
-      {sets.length > 0 && <HudTitle>Workout</HudTitle>}
+      {sets.length > 0 && <><HudTitle>Workout</HudTitle>
+        <Button variant="secondary" width="100%" isDisabled={emomOn} onClick={onEmom}
+          label={emomOn ? 'EMOM timer running' : 'Start EMOM timer (every minute on the minute)'} /></>}
       {Object.entries(sess.entries).map(([id, list]) => <ExerciseCard key={id} ex={exById[id]} sets={list} onRest={onRest} onChart={onChart} />)}
 
       {sess.cooldown.length > 0 && <><HudTitle>{rec ? 'Routine' : 'Cool-down'}</HudTitle>
