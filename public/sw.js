@@ -1,6 +1,6 @@
 // Network first (updates show right away), cache fallback (works offline at the gym).
 // Caches every GET it sees, including the hashed JS/CSS bundles and Google Fonts.
-const CACHE = 'friendly-workout-v2';
+const CACHE = 'friendly-workout-v3';
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'])));
